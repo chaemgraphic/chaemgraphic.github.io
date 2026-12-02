@@ -400,11 +400,11 @@ h1 .h-fill{background:linear-gradient(95deg,#ffc27a 0%,#e0613a 45%,#e9c98d 100%)
 <script id="state" type="application/json">{"orders": [], "theme": {}}</script>
 <script id="app-script">
 (function(){
-var STAGES=['รับบรีฟ','ออกแบบ','ส่งแบบให้ลูกค้า','ลูกค้าแก้ไขแบบ','ลูกค้าคอนเฟิร์ม','ทำไฟล์ผลิต','ส่งมอบไฟล์'];
-var SHORT=['รับบรีฟ','ออกแบบ','ส่งแบบ','แก้ไข','คอนเฟิร์ม','ทำไฟล์','ส่งมอบ'];
+var STAGES=['รับบรีฟ','ออกแบบ','ส่งแบบให้ลูกค้า','ลูกค้าแก้ไขแบบ','ลูกค้าคอนเฟิร์ม'];
+var SHORT=['รับบรีฟ','ออกแบบ','ส่งแบบ','แก้ไข','คอนเฟิร์ม'];
 var HINT=['ทีมรับโจทย์และรวบรวมข้อมูลจากลูกค้า','ทีมกำลังออกแบบ','ส่งแบบให้ดูแล้ว รอลูกค้าตรวจแบบ','ลูกค้าขอแก้ไข ทีมกำลังปรับแบบ','รอลูกค้ายืนยันแบบสุดท้าย','ทีมกำลังเตรียมไฟล์สำหรับผลิต','กำลังส่งมอบไฟล์ให้ลูกค้า'];
-var WAIT=[0,0,1,0,1,0,0];
-var DONE=7;
+var WAIT=[0,0,1,0,0];
+var DONE=4; /* ลูกค้าคอนเฟิร์ม = งานเสร็จ */
 var SC=['#5b6ee1','#e0613a','#d99a1e','#d6457a','#2f9e6e','#2b8fbf','#8a5cd6','#2f9e6e'];
 var STAT_C=['#e0613a','#e2b04a','#4cc29a','#ff7a8a'];
 var state=JSON.parse(document.getElementById('state').textContent);
@@ -444,7 +444,7 @@ var ICONS={
   user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   chat:'<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.8L3 21l1.9-5.2A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>'
 };
-var STAGE_ICONS=['file','pen','send','edit','checkc','layers','package'];
+var STAGE_ICONS=['file','pen','send','edit','checkc'];
 function icon(name,size){
   var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
   s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width',size||16);s.setAttribute('height',size||16);
@@ -611,13 +611,13 @@ function visible(){
   });
 }
 function render(){
+  state.orders.forEach(function(o){if(o.stage>DONE)o.stage=DONE;});
   root.textContent='';
   applyTheme();
   root.appendChild(brandBar());
   var active=state.orders.filter(function(o){return o.stage!==DONE;});
   var late=active.filter(function(o){return o.due&&o.due<todayStr();}).length;
   var wait=active.filter(function(o){return WAIT[o.stage];}).length;
-  var CONFIRM=4,working=active.filter(function(o){return o.stage!==CONFIRM;}).length;
 
   /* hero */
   var hero=el('section','hero');
@@ -636,7 +636,7 @@ function render(){
   s.oninput=function(){ui.q=s.value;var pos=s.selectionStart;render();var n=document.getElementById('search');n.focus();n.setSelectionRange(pos,pos);};
   hero.appendChild(s);
   var stats=el('div','stats');
-  [[working,'กำลังทำ','','activity'],[wait,'รอลูกค้า','','clock'],[state.orders.length-active.length,'เสร็จแล้ว','','checkc'],[late,'เลยกำหนด',late?'warn':'','alert']].forEach(function(t,k){
+  [[active.length,'กำลังทำ','','activity'],[wait,'รอลูกค้า','','clock'],[state.orders.length-active.length,'เสร็จแล้ว','','checkc'],[late,'เลยกำหนด',late?'warn':'','alert']].forEach(function(t,k){
     var d=el('div','stat');d.style.setProperty('--sc',STAT_C[k]);d.appendChild(el('b',t[2],String(t[0])));d.appendChild(withIcon(el('span',null,t[1]),t[3],false,15));stats.appendChild(d);
   });
   hero.appendChild(stats);
@@ -653,6 +653,7 @@ function render(){
   sec.appendChild(el('h2',null,'ตอนนี้งานอยู่ที่ขั้นตอนไหนบ้าง'));
   var chips=el('div','chips');
   STAGES.forEach(function(name,i){
+    if(i>=DONE)return;
     var n=active.filter(function(o){return o.stage===i;}).length;
     var b=el('button','chip s'+i+(n?' has':''));b.style.setProperty('--sc',SC[i]);
     b.type='button';b.setAttribute('aria-pressed',ui.stage===i?'true':'false');
@@ -703,7 +704,7 @@ function card(o){
   var tl=el('span','top-l');tl.appendChild(el('span','code',o.code));
   if(isNow)tl.appendChild(el('span','live','กำลังทำตอนนี้'));
   top.appendChild(tl);
-  top.appendChild(withIcon(el('span','pill',fin?'เสร็จแล้ว':'ตอนนี้: '+STAGES[o.stage]),fin?'checkc':STAGE_ICONS[o.stage],false,14));
+  top.appendChild(withIcon(el('span','pill',fin?'เสร็จแล้ว · ลูกค้าคอนเฟิร์ม':'ตอนนี้: '+STAGES[o.stage]),fin?'checkc':STAGE_ICONS[o.stage],false,14));
   c.appendChild(top);
   c.appendChild(el('div','who',o.customer));
   if(o.item)c.appendChild(el('div','item',o.item));
@@ -752,7 +753,7 @@ function card(o){
 
   var meta=el('div','meta');
   if(o.due){var d=el('span','due','กำหนดส่งงาน '+fmtDate(o.due));withIcon(d,'calendar',false,14);meta.appendChild(d);}
-  if(!fin)meta.appendChild(el('span',null,'ขั้นที่ '+(o.stage+1)+' จาก '+STAGES.length));
+  if(!fin)meta.appendChild(el('span',null,'ขั้นที่ '+(o.stage+1)+' จาก '+DONE));
   if(o.rev)meta.appendChild(withIcon(el('span',null,'แก้ไขแล้ว '+o.rev+' ครั้ง'),'rotate',false,14));
   if(isLate)meta.appendChild(withIcon(el('span','pill late','เลยกำหนด'),'alert',false,14));
   if(o.example)meta.appendChild(el('span','badge','ข้อมูลตัวอย่าง'));
@@ -761,14 +762,15 @@ function card(o){
   if(canEdit){
     var a=el('div','actions');
     if(!fin){
-      var next=el('button','btn primary',o.stage===STAGES.length-1?'ส่งมอบไฟล์แล้ว':'ไปขั้นต่อไป: '+STAGES[o.stage+1]);
-      withIcon(next,o.stage===STAGES.length-1?'check':'arrow',true,16);
+      var last=o.stage+1===DONE;
+      var next=el('button','btn primary',last?'ลูกค้าคอนเฟิร์มแล้ว งานเสร็จ':'ไปขั้นต่อไป: '+STAGES[o.stage+1]);
+      withIcon(next,last?'check':'arrow',true,16);
       next.type='button';next.onclick=function(){change(function(){o.stage+=1;if(o.stage===DONE)delete o.now;});};
       a.appendChild(next);
       var nb=el('button','btn now-btn'+(isNow?' on':''),isNow?'เลิกตั้งเป็นงานที่กำลังทำ':'ตั้งเป็นงานที่กำลังทำ');withIcon(nb,'activity',false,15);nb.type='button';
       nb.onclick=function(){change(function(){var was=isNow;state.orders.forEach(function(x){delete x.now;});if(!was)o.now=true;});};
       a.appendChild(nb);
-      if(o.stage===2){var skip=el('button','btn','ลูกค้าไม่แก้ ข้ามไปคอนเฟิร์ม');withIcon(skip,'fwd',false,15);skip.type='button';skip.onclick=function(){change(function(){o.stage=4;});};a.appendChild(skip);}
+      if(o.stage===2){var skip=el('button','btn','ลูกค้าไม่แก้ คอนเฟิร์มเลย (งานเสร็จ)');withIcon(skip,'fwd',false,15);skip.type='button';skip.onclick=function(){change(function(){o.stage=DONE;delete o.now;});};a.appendChild(skip);}
       if(o.stage===3){var again=el('button','btn','แก้แล้ว ส่งแบบใหม่ให้ลูกค้า');withIcon(again,'rotate',false,15);again.type='button';again.onclick=function(){change(function(){o.stage=2;o.rev=(o.rev||0)+1;});};a.appendChild(again);}
     }
     if(o.stage>0){
