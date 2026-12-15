@@ -286,7 +286,7 @@ function render(){
 function hero(){
   var h=el('header','hero');
   var tb=el('div','topbar');
-  var a=el('a','back');a.href='./';a.innerHTML=ICON.back;a.appendChild(document.createTextNode('กลับหน้าติดตามงาน'));tb.appendChild(a);
+  var a=el('a','back');
   if(canEdit){var ob=el('span','owner-badge');ob.innerHTML=ICON.pen;ob.appendChild(document.createTextNode(' โหมดเจ้าของร้าน'));tb.appendChild(ob);}
   h.appendChild(tb);
   var g=el('div','hero-grid');var tx=el('div');
