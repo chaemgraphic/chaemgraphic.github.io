@@ -390,9 +390,12 @@ function panel(){
   p.appendChild(catManager());p.appendChild(aiSettings());
   return p;
 }
+function autoTitle(){
+  var n=state.works.filter(function(w){return w.cat===ui.draft.cat;}).length+1;
+  return catName(ui.draft.cat)+' · '+new Date().toISOString().slice(0,10)+' · #'+n;
+}
 function addWork(){
-  var title=ui.draft.title.trim();
-  if(!title){say('ใส่ชื่อผลงานก่อนนะ','err');return;}
+  var title=ui.draft.title.trim()||autoTitle();
   if(!ui.pending.length){say('ใส่รูปอย่างน้อย 1 รูป','err');return;}
   ui.busy=true;ui.msg='';render();
   var id=uid();
