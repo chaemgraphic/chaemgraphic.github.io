@@ -390,26 +390,34 @@ function panel(){
   p.appendChild(catManager());p.appendChild(aiSettings());
   return p;
 }
-function autoTitle(){
-  var n=state.works.filter(function(w){return w.cat===ui.draft.cat;}).length+1;
+function autoTitle(extra){
+  var n=state.works.filter(function(w){return w.cat===ui.draft.cat;}).length+1+(extra||0);
   return catName(ui.draft.cat)+' · '+new Date().toISOString().slice(0,10)+' · #'+n;
 }
 function addWork(){
-  var title=ui.draft.title.trim()||autoTitle();
+  var base=ui.draft.title.trim();
   if(!ui.pending.length){say('ใส่รูปอย่างน้อย 1 รูป','err');return;}
   ui.busy=true;ui.msg='';render();
-  var id=uid();
-  Promise.all(ui.pending.map(function(pi,i){
-    var name='images/portfolio/'+id+'-'+(i+1)+'.jpg';
-    var up=shrink(pi.file,2000).then(blob64).then(function(c){return put(name,c,'เพิ่มรูปผลงาน');});
-    var tg=aiKey()?shrink(pi.file,900).then(classify).catch(function(){return null;}):Promise.resolve(null);
-    return Promise.all([up,tg]).then(function(r){return {path:name,tag:r[1]||{collar:'',sleeve:''}};});
-  })).then(function(res){
-    var paths=res.map(function(x){return x.path;}),tags=res.map(function(x){return x.tag;});
-    state.works.unshift({id:id,title:title,cat:ui.draft.cat,note:ui.draft.note.trim(),images:paths,tags:tags,date:new Date().toISOString().slice(0,10)});
-    ui.pending.forEach(function(pi){URL.revokeObjectURL(pi.url);});ui.pending=[];ui.draft={title:'',cat:ui.draft.cat,note:''};ui.busy=false;
-    render();return save('เพิ่มผลงาน: '+title);
-  }).catch(function(){ui.busy=false;say('อัปโหลดรูปไม่สำเร็จ ลองใหม่อีกครั้ง','err');});
+  var files=ui.pending.slice(),n=files.length,made=0,cat=ui.draft.cat,note=ui.draft.note.trim();
+  /* ทีละรูป = 1 รูปต่อ 1 ผลงาน; อัปทีละไฟล์เพราะ GitHub ไม่รองรับ commit พร้อมกันบน branch เดียว */
+  files.reduce(function(chain,pi,i){
+    return chain.then(function(){
+      var id=uid(),name='images/portfolio/'+id+'-1.jpg';
+      var title=base?(n>1?base+' #'+(i+1):base):autoTitle(i);
+      return shrink(pi.file,2000).then(blob64).then(function(c){return put(name,c,'เพิ่มรูปผลงาน');}).then(function(){
+        return aiKey()?shrink(pi.file,900).then(classify).catch(function(){return null;}):null;
+      }).then(function(t){
+        state.works.unshift({id:id,title:title,cat:cat,note:note,images:[name],tags:[t||{collar:'',sleeve:''}],date:new Date().toISOString().slice(0,10)});
+        ui.pending=ui.pending.filter(function(x){return x!==pi;});URL.revokeObjectURL(pi.url);made++;render();
+      });
+    });
+  },Promise.resolve()).then(function(){
+    ui.busy=false;ui.draft={title:'',cat:cat,note:''};render();return save('เพิ่มผลงาน '+made+' ชิ้น');
+  }).catch(function(x){
+    ui.busy=false;var m='อัปโหลดรูปไม่สำเร็จ ('+((x&&x.message)||'ไม่ทราบสาเหตุ')+') ลองใหม่อีกครั้ง';
+    if(!made){say(m,'err');return;}
+    return save('เพิ่มผลงาน '+made+' ชิ้น').then(function(){say(m+' — บันทึกไว้แล้ว '+made+' ชิ้น','err');});
+  });
 }
 function catManager(){
   var d=el('details','catman');if(ui.catOpen)d.open=true;d.ontoggle=function(){ui.catOpen=d.open;};
