@@ -10,7 +10,7 @@
   },
   {
    "id": "c3",
-   "name": "เสื้อคอปกวี"
+   "name": "คอปกวี"
   },
   {
    "id": "cmxvwdp3u9yky",
@@ -18,6 +18,22 @@
   }
  ],
  "works": [
+  {
+   "id": "mxvwfgcjof7z",
+   "title": "เสื้อฟุตบอล · 2026-12-20 · #85",
+   "cat": "c1",
+   "note": "",
+   "images": [
+    "images/portfolio/mxvwfgcjof7z-1.jpg"
+   ],
+   "tags": [
+    {
+     "collar": "",
+     "sleeve": ""
+    }
+   ],
+   "date": "2026-12-20"
+  },
   {
    "id": "mxvwfcxuwclu",
    "title": "เสื้อฟุตบอล · 2026-12-20 · #83",
