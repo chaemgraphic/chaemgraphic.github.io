@@ -6,7 +6,7 @@
   },
   {
    "id": "c2",
-   "name": "เสื้อแขนยาว"
+   "name": "แขนยาว"
   },
   {
    "id": "c3",
@@ -18,6 +18,22 @@
   }
  ],
  "works": [
+  {
+   "id": "mxvwfjclh8ul",
+   "title": "เสื้อฟุตบอล · 2026-12-20 · #87",
+   "cat": "c1",
+   "note": "",
+   "images": [
+    "images/portfolio/mxvwfjclh8ul-1.jpg"
+   ],
+   "tags": [
+    {
+     "collar": "",
+     "sleeve": ""
+    }
+   ],
+   "date": "2026-12-20"
+  },
   {
    "id": "mxvwfgcjof7z",
    "title": "เสื้อฟุตบอล · 2026-12-20 · #85",
