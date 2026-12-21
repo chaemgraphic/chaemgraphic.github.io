@@ -89,6 +89,7 @@ h1 .h-fill{background:linear-gradient(95deg,#ffc27a 0%,#e0613a 45%,#e9c98d 100%)
 .show-cap{position:absolute;left:0;right:0;bottom:0;padding:48px 24px 18px;background:linear-gradient(transparent,rgba(8,9,11,.88));text-align:left}
 .show-cap h3{margin:4px 0 0;font-family:var(--display);font-size:clamp(1.1rem,2.4vw,1.6rem);font-weight:700;color:var(--fg)}
 .show-tag{font-size:.78rem;letter-spacing:.06em;color:var(--gold);font-weight:700;text-transform:uppercase}
+.show-badge{position:absolute;top:16px;left:16px;z-index:2;padding:8px 18px;border-radius:999px;background:linear-gradient(95deg,#e0613a,#e9a55a);color:#1a1306;font-family:var(--display);font-weight:700;font-size:1.02rem;box-shadow:0 8px 22px -8px rgba(224,97,58,.75)}
 .show-dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
 .show-dot{width:9px;height:9px;border-radius:99px;border:0;background:var(--line-strong);padding:0;cursor:pointer;transition:all .3s}
 .show-dot.on{width:28px;background:linear-gradient(90deg,#e0613a,#e9a55a)}
@@ -311,7 +312,7 @@ function showcase(){
     var s=el('div','show-slide');s.setAttribute('role','button');s.tabIndex=0;s.setAttribute('aria-label','ดูผลงาน: '+w.title);
     var bg=el('div','show-bg');var bi=el('img');bi.src=src(w.images[0]);bi.alt='';bi.loading='lazy';bg.appendChild(bi);s.appendChild(bg);
     var im=el('img','show-img');im.src=src(w.images[0]);im.alt=w.title;im.loading=i?'lazy':'eager';s.appendChild(im);
-    var cap=el('div','show-cap');cap.appendChild(el('span','show-tag',catName(w.cat)));cap.appendChild(el('h3',null,w.title));s.appendChild(cap);
+    s.appendChild(el('span','show-badge',catName(w.cat)));var cap=el('div','show-cap');cap.appendChild(el('h3',null,catName(w.cat)));s.appendChild(cap);
     s.onclick=function(){ui.lb={id:w.id,i:0};render();};
     s.onkeydown=function(e){if(e.key==='Enter'){ui.lb={id:w.id,i:0};render();}};
     stage.appendChild(s);
